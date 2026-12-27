@@ -1,0 +1,2 @@
+The aggregate PDF uses the Bitstream Vera Sans font distributed with ReportLab.
+Its font license is included in the installed ReportLab distribution.

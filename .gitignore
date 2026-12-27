@@ -1,0 +1,15 @@
+.env
+.venv/
+node_modules/
+.next/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+*.tsbuildinfo
+test-results/
+playwright-report/
+.local/
+/buildasset/
+.DS_Store
+/apps/web/.qa-entry.tsx

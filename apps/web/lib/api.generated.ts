@@ -1,0 +1,46 @@
+// Generated from FastAPI OpenAPI. Regenerate with make contracts.
+export type Binding = { "user_id": string; "verified_identity_and_authority": true; };
+export type Decision = { "notice_id": string; "purpose_id": string; "action": "grant" | "refuse" | "withdraw"; };
+export type Disposition = { "assignee_id"?: string | null; "status": "open" | "addressed" | "false_positive"; "reason_code"?: "corrected" | "removed" | "expected_format" | "not_personal" | "reopened" | null; };
+export type Edit = { "assignee_id"?: string | null; "target_at": string; "status": "received" | "verifying" | "in_review" | "completed" | "declined" | "withdrawn"; "identity_and_authority_verified"?: boolean; "specialist_authority_verified"?: boolean; "internal_note"?: string; "response"?: string; "evidence"?: string; };
+export type Evidence = { "evidence_id": string; "confirm"?: boolean; };
+export type Finding = { "column_index": number; "detector": "email" | "indian_mobile" | "pan" | "aadhaar_like"; "match_count": number; };
+export type FollowUp = { "owner_id"?: string | null; "status": "pending" | "completed"; "evidence"?: string; };
+export type HTTPValidationError = { "detail"?: Array<ValidationError>; };
+export type Incident = { "awareness_at": string; "exercise"?: boolean; "scope": string; "owner_id": string; };
+export type IncidentEdit = { "owner_id": string; "status": "open" | "contained" | "closed"; "containment": string; };
+export type Intake = { "kind": "access" | "correction" | "erasure" | "grievance" | "nomination"; "details": string; "specialist_review"?: boolean; };
+export type Login = { "account": string; "password": string; };
+export type Member = { "user_id": string; "role": "owner" | "operator" | "reviewer"; };
+export type MemberEdit = { "role": "owner" | "operator" | "reviewer"; "active": boolean; };
+export type Notice = { "body": string; "contact": string; "language": string; "purposes": Array<Purpose>; };
+export type Notification = { "applicability": "required" | "not_applicable"; "rationale": string; "target_at"?: string | null; "sent_at"?: string | null; "evidence"?: string; };
+export type Offline = { "kind": "access" | "correction" | "erasure" | "grievance" | "nomination"; "details": string; "specialist_review"?: boolean; "customer_reference"?: string | null; };
+export type Outcome = { "outcome": "accepted" | "needs_changes"; };
+export type Purpose = { "key": string; "description": string; "categories": string; };
+export type Scan = { "row_count": number; "column_count": number; "detector_version": "1.0"; "findings": Array<Finding>; };
+export type Settings = { "timezone": string; "target_days": number; };
+export type ValidationError = { "loc": Array<string | number>; "msg": string; "type": string; };
+export type Workspace = { "name": string; "slug": string; };
+export interface OperationInputs {
+  "POST /api/v1/login": Login;
+  "POST /api/v1/workspaces": Workspace;
+  "POST /api/v1/workspaces/{workspace_id}/members": Member;
+  "PATCH /api/v1/workspaces/{workspace_id}/members/{rid}": MemberEdit;
+  "PATCH /api/v1/workspaces/{workspace_id}/settings": Settings;
+  "PATCH /api/v1/workspaces/{workspace_id}/customers/{rid}/binding": Binding;
+  "POST /api/v1/workspaces/{workspace_id}/scans": Scan;
+  "PATCH /api/v1/workspaces/{workspace_id}/findings/{rid}": Disposition;
+  "POST /api/v1/workspaces/{workspace_id}/notices": Notice;
+  "PATCH /api/v1/workspaces/{workspace_id}/notices/{rid}": Notice;
+  "PATCH /api/v1/workspaces/{workspace_id}/reviews/{rid}": Outcome;
+  "PATCH /api/v1/workspaces/{workspace_id}/follow-ups/{rid}": FollowUp;
+  "POST /api/v1/portal/{slug}/decisions": Decision;
+  "POST /api/v1/workspaces/{workspace_id}/requests": Offline;
+  "PATCH /api/v1/workspaces/{workspace_id}/requests/{rid}": Edit;
+  "POST /api/v1/portal/{slug}/requests": Intake;
+  "POST /api/v1/workspaces/{workspace_id}/incidents": Incident;
+  "PATCH /api/v1/workspaces/{workspace_id}/incidents/{rid}": IncidentEdit;
+  "PUT /api/v1/workspaces/{workspace_id}/incidents/{rid}/notifications/{audience}": Notification;
+  "PUT /api/v1/workspaces/{workspace_id}/readiness/{key}": Evidence;
+}

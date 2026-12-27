@@ -1,0 +1,52 @@
+name: dpdp-shield
+x-api: &api
+  build: ../apps/api
+  env_file: ../.env
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: shield_migrate
+      POSTGRES_DB: shield
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run make init}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?Run make init}
+    volumes:
+      - shield_data:/var/lib/postgresql/data
+      - ./bootstrap.sh:/docker-entrypoint-initdb.d/10-role.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U shield_migrate -d shield"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  migrate:
+    <<: *api
+    environment:
+      DATABASE_URL: postgresql+psycopg://shield_migrate:${POSTGRES_PASSWORD}@db/shield
+    command: ["alembic","upgrade","head"]
+    depends_on:
+      db: {condition: service_healthy}
+  api:
+    <<: *api
+    env_file: []
+    environment:
+      DATABASE_URL: postgresql+psycopg://shield_app:${APP_DB_PASSWORD}@db/shield
+      FIELD_KEY: ${FIELD_KEY:?Run make init}
+      APP_ENV: ${APP_ENV:-production}
+      DEMO_MODE: ${DEMO_MODE:-false}
+      PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:?Set origin}
+      SUPABASE_URL: ${SUPABASE_URL:-}
+      SUPABASE_ANON_KEY: ${SUPABASE_ANON_KEY:-}
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request;urllib.request.urlopen('http://localhost:8000/health/ready')"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  web:
+    build: ../apps/web
+    ports: ["127.0.0.1:3000:3000"]
+    depends_on:
+      api: {condition: service_healthy}
+volumes:
+  shield_data:

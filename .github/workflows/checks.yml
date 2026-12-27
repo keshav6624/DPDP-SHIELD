@@ -1,0 +1,57 @@
+name: Project checks
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check out project
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - name: Start and seed demo
+        run: |
+          make up
+          make seed
+          curl --fail --silent --show-error --retry 20 --retry-delay 2 --retry-connrefused \
+            --connect-timeout 2 http://localhost:3000/api/v1/auth/config
+      - name: Lint and check types
+        run: |
+          make lint
+          make typecheck
+      - name: Run API and frontend unit tests
+        run: make test
+      - name: Install browser test dependencies
+        working-directory: apps/web
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: Run browser journeys
+        working-directory: apps/web
+        run: npm run e2e
+      - name: Upload failure traces and screenshots
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-failure-artifacts
+          path: test-results/
+          if-no-files-found: ignore
+          retention-days: 7
+      - name: Stop test stacks
+        if: always()
+        run: |
+          if [ -f .env ]; then
+            make down
+            docker compose --env-file .env -f infra/compose.yaml -p dpdp-shield-test down
+          fi
